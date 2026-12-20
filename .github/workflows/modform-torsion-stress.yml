@@ -1,0 +1,36 @@
+name: Thirty-second full-space stress tests
+on:
+  push:
+    branches: [benchmark/modform-torsion]
+    paths:
+      - .github/workflows/modform-torsion-stress.yml
+      - build/benchmarks/modform_torsion_stress.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ["1 2400 10007", "1 6000 65521", "6 240 10007", "6 480 65521", "6 960 65521", "11 192 10007", "11 384 65521", "31 96 10007", "31 192 65521", "59 48 10007", "101 48 10007", "127 48 10007", "127 96 65521", "211 48 65521", "210 24 65521"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: |
+          set -o pipefail
+          OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_stress.py ${{ matrix.case }} | tee stress.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stress-${{ strategy.job-index }}
+          path: stress.jsonl
