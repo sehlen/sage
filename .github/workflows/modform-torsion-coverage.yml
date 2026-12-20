@@ -1,0 +1,61 @@
+name: PARI and generator coverage benchmarks
+on:
+  push:
+    branches: [benchmark/modform-torsion]
+    paths:
+      - .github/workflows/modform-torsion-coverage.yml
+      - build/benchmarks/modform_torsion_coverage.py
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ["6 48 256", "6 120", "11 96", "23 48", "30 48", "31 48", "37 48", "59 24", "101 24", "127 12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: |
+          set -o pipefail
+          OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_coverage.py bench ${{ matrix.case }} | tee results.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pari-${{ strategy.job-index }}
+          path: results.jsonl
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [6, 11, 17, 23, 30, 31, 37, 43, 59, 71, 101, 127]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: |
+          set -o pipefail
+          OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_coverage.py survey ${{ matrix.level }} 24 | tee survey.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: survey-${{ matrix.level }}
+          path: survey.jsonl
