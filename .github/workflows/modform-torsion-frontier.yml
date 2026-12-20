@@ -1,0 +1,35 @@
+name: Thirty-second frontier refinement
+on:
+  push:
+    branches: [benchmark/modform-torsion]
+    paths:
+      - .github/workflows/modform-torsion-frontier.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ["1 600 1009", "1 1200 1009", "6 300 1009", "6 360 1009", "11 240 1009", "11 288 1009", "31 120 10007", "59 60 10007", "71 48 10007", "83 48 1009", "101 36 1009", "101 40 10007", "127 40 1009", "60 24 10007", "84 12 10007"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: |
+          set -o pipefail
+          OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_stress.py ${{ matrix.case }} | tee stress.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontier-${{ strategy.job-index }}
+          path: stress.jsonl
