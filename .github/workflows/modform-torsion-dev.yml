@@ -33,8 +33,8 @@ jobs:
         shell: bash -l {0}
         run: |
           sage --version
-          sage -t --long src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py
-          sage -coverage src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py
+          sage -t --long src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py src/sage/modular/modform/torsion_basis.py src/sage/modular/modform/ambient_g0.py
+          sage -coverage src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py src/sage/modular/modform/torsion_basis.py src/sage/modular/modform/ambient_g0.py
       - name: Modular forms regression tests
         shell: bash -l {0}
         run: sage -t -p 2 src/sage/modular/modform/
