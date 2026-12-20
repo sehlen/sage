@@ -1,0 +1,40 @@
+name: Modular forms development tests
+on:
+  push:
+    branches: [modform-torsion-basis]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: modform-torsion-meson
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          python-version: '3.14'
+          use-mamba: true
+          channels: conda-forge
+          channel-priority: true
+          activate-environment: sage-dev
+          environment-file: environment-3.14-linux.yml
+      - name: Build development revision
+        shell: bash -l {0}
+        run: |
+          git rev-parse HEAD
+          export PATH="/usr/lib/ccache:$PATH"
+          pip install --no-build-isolation --no-deps --config-settings=builddir=builddir . -v
+          pip check
+      - name: Test new modules
+        shell: bash -l {0}
+        run: |
+          sage --version
+          sage -t --long src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py src/sage/modular/modform/torsion_basis.py src/sage/modular/modform/ambient_g0.py
+          sage -coverage src/sage/modular/modform/torsion_evaluation.py src/sage/modular/modform/basis_selection.py src/sage/modular/modform/torsion_basis.py src/sage/modular/modform/ambient_g0.py
+      - name: Modular forms regression tests
+        shell: bash -l {0}
+        run: sage -t -p 2 src/sage/modular/modform/

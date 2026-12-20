@@ -43,6 +43,34 @@ class ModularFormsAmbient_g0_Q(ambient.ModularFormsAmbient):
         """
         ambient.ModularFormsAmbient.__init__(self, Gamma0_constructor(level), weight, QQ)
 
+    def q_expansion_basis_torsion(self, prec=None, *, prime=1009,
+                                  seed=19, fallback=True):
+        r"""
+        Return a Fourier basis using finite-field torsion evaluations.
+
+        This experimental method selects Eisenstein products and certifies
+        their rank over the rationals. The ordinary basis algorithm is
+        used if the products do not span the space.
+
+        INPUT:
+
+        - ``prec`` -- Fourier precision (default: Sturm precision)
+        - ``prime`` -- auxiliary prime, greater than three and prime to the level
+        - ``seed`` -- random seed
+        - ``fallback`` -- whether to use the ordinary algorithm on failure
+
+        OUTPUT: list of power series
+
+        EXAMPLES::
+
+            sage: M = ModularForms(6, 12)
+            sage: len(M.q_expansion_basis_torsion(fallback=False)) == M.dimension()
+            True
+        """
+        from .torsion_basis import torsion_basis
+        return torsion_basis(self, prec, prime=prime, seed=seed,
+                             fallback=fallback)
+
     def _pari_init_(self):
         """
         Conversion to Pari.

@@ -1,0 +1,35 @@
+name: High-level and high-weight boundary tests
+on:
+  push:
+    branches: [benchmark/modform-torsion]
+    paths:
+      - .github/workflows/modform-torsion-boundary.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ["1 1800 1009", "1 2000 10007", "6 300 10007", "6 360 10007", "11 240 10007", "11 288 10007", "120 8 10007", "120 12 10007", "180 8 10007", "210 8 10007", "330 6 10007"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: |
+          set -o pipefail
+          OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_stress.py ${{ matrix.case }} | tee stress.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boundary-${{ strategy.job-index }}
+          path: stress.jsonl
