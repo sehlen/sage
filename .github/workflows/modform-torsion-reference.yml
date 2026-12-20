@@ -1,0 +1,25 @@
+name: Independent level-30 reference
+on:
+  push:
+    branches: [benchmark/modform-torsion]
+    paths:
+      - build/benchmarks/modform_torsion_reference.py
+      - .github/workflows/modform-torsion-reference.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: sage-bench
+          create-args: >-
+            python=3.14 sagelib=10.10
+            -c conda-forge
+          cache-environment: true
+      - shell: bash -el {0}
+        run: OPENBLAS_NUM_THREADS=1 python build/benchmarks/modform_torsion_reference.py
